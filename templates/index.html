@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pair Guessing Game</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+
+  <div class="page">
+
+    <h1 class="title">💖 Pair Guessing Game</h1>
+    <p class="subtitle">Enter names and let fate decide</p>
+    <div class="instructions">
+  <h3>How to Play 💫</h3>
+  <ul>
+    <li>Enter names separated by commas</li>
+    <li>Make sure the count is even</li>
+    <li>Click <b>Generate Pairs</b></li>
+    <li>Let fate decide ❤️</li>
+  </ul>
+</div>
+
+
+    <div class="input-group">
+      <input
+        class="input"
+        type="text"
+        placeholder="Type names and let fate decide 💫"
+      />
+      <button class="btn" onclick="generatePairs()">Generate Pairs</button>
+    </div>
+
+<div class="output" id="output"></div>
+
+
+  </div>
+
+<script>
+function generatePairs() {
+  const input = document.querySelector(".input").value;
+  const outputDiv = document.getElementById("output");
+
+  // Show loading state
+  outputDiv.innerHTML = `
+    <div class="loading">✨ Fate is deciding... 💫</div>
+  `;
+
+  const startTime = Date.now();
+  const MIN_LOADING_TIME = 1200; // milliseconds
+
+  fetch("/pair", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ names: input })
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(0, MIN_LOADING_TIME - elapsed);
+
+    setTimeout(() => {
+
+      if (data.error) {
+        outputDiv.innerHTML = `<div class="error">${data.error}</div>`;
+        return;
+      }
+
+      outputDiv.innerHTML = `<h3 class="result-title">💖 Your Pairs</h3>`;
+
+      data.pairs.forEach((p, index) => {
+        setTimeout(() => {
+          const pairCard = document.createElement("div");
+          pairCard.className = "pair-card";
+          pairCard.innerHTML = `
+            <span>${p[0]}</span>
+            <span class="heart">❤️</span>
+            <span>${p[1]}</span>
+          `;
+          outputDiv.appendChild(pairCard);
+        }, index * 600); // 0.6 second between each pair
+      });
+
+    }, remaining);
+
+  });
+}
+</script>
+
+
+</body>
+</html>
